@@ -14,19 +14,34 @@ from src.llm.client import LLMClient, EmotionResult
 from src.tts.edge_tts import EdgeTTS
 
 
+def _create_llm(config: AppConfig, personality: PersonalityConfig):
+    if config.llm.provider == "mimo":
+        from src.llm.mimo_client import MimoLLMClient
+        return MimoLLMClient(config=config.llm, personality=personality)
+    return LLMClient(config=config.llm, personality=personality)
+
+
+def _create_tts(config: AppConfig):
+    provider = config.tts.provider
+    if provider.startswith("mimo_"):
+        from src.tts.mimo_tts import MimoTTS
+        return MimoTTS(config=config.tts)
+    return EdgeTTS(config=config.tts)
+
+
 @dataclass
 class Pipeline:
     app_config: AppConfig
     personality: PersonalityConfig
     event_bus: EventBus
-    llm: LLMClient = field(init=False)
-    tts: EdgeTTS = field(init=False)
+    llm: Any = field(init=False)
+    tts: Any = field(init=False)
     _user_cooldowns: dict[str, float] = field(default_factory=lambda: defaultdict(float))
     _processing_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     def __post_init__(self) -> None:
-        self.llm = LLMClient(config=self.app_config.llm, personality=self.personality)
-        self.tts = EdgeTTS(config=self.app_config.tts)
+        self.llm = _create_llm(self.app_config, self.personality)
+        self.tts = _create_tts(self.app_config)
 
     async def start(self) -> None:
         self.event_bus.on("danmaku", self._handle_danmaku)
@@ -82,7 +97,11 @@ class Pipeline:
 
     async def _speak(self, result: EmotionResult) -> None:
         try:
-            audio_path = await self.tts.synthesize(result.text)
+            provider = self.app_config.tts.provider
+            if provider.startswith("mimo_"):
+                audio_path = await self.tts.async_synthesize(result.text, emotion=result.emotion)
+            else:
+                audio_path = await self.tts.synthesize(result.text)
             logger.info(f"[TTS] {audio_path}")
             await self.event_bus.emit("audio_ready", {
                 "path": audio_path,

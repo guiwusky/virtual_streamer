@@ -3,17 +3,26 @@ server:
   api_port: 8080
 
 llm:
-  provider: "claude"
+  provider: "claude"          # claude / mimo
   model: "claude-sonnet-4-20250514"
   max_tokens: 300
   temperature: 0.85
   stream: true
+  mimo_api_key: ""            # MiMo LLM API Key (provider=mimo 时使用)
+  mimo_base_url: "https://api.xiaomimimo.com/v1"
 
 tts:
-  provider: "edge"
+  provider: "edge"            # edge / mimo_tts / mimo_voiceclone / mimo_voicedesign
   voice: "zh-CN-XiaoyiNeural"
   rate: "+5%"
   volume: "+0%"
+  # MiMo TTS 配置 (provider 为 mimo_* 时使用)
+  mimo_model: "mimo-v2.5-tts-voiceclone"
+  mimo_voice: "冰糖"          # 预置音色 (mimo_tts 模式)
+  mimo_voice_design: "年轻温柔的女声，甜美活泼，像女朋友在聊天"
+  mimo_api_key: ""            # 从环境变量 MIMO_API_KEY 读取，或在此填写
+  mimo_base_url: "https://api.xiaomimimo.com/v1"
+  voice_ref_audio: ""         # 声音参考音频路径 (mimo_voiceclone 模式)
 
 memory:
   short_term_turns: 15

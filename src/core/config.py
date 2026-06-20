@@ -19,6 +19,8 @@ class LLMConfig(BaseModel):
     max_tokens: int = 300
     temperature: float = 0.85
     stream: bool = True
+    mimo_api_key: str = ""
+    mimo_base_url: str = "https://api.xiaomimimo.com/v1"
 
 
 class TTSConfig(BaseModel):
@@ -26,6 +28,12 @@ class TTSConfig(BaseModel):
     voice: str = "zh-CN-XiaoyiNeural"
     rate: str = "+5%"
     volume: str = "+0%"
+    mimo_model: str = "mimo-v2.5-tts-voiceclone"
+    mimo_voice: str = "冰糖"
+    mimo_voice_design: str = "年轻温柔的女声，甜美活泼，像女朋友在聊天"
+    mimo_api_key: str = ""
+    mimo_base_url: str = "https://api.xiaomimimo.com/v1"
+    voice_ref_audio: str = ""
 
 
 class MemoryConfig(BaseModel):
