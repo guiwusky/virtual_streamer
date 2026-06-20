@@ -1,0 +1,37 @@
+server:
+  ws_port: 8765
+  api_port: 8080
+
+llm:
+  provider: "claude"
+  model: "claude-sonnet-4-20250514"
+  max_tokens: 300
+  temperature: 0.85
+  stream: true
+
+tts:
+  provider: "edge"
+  voice: "zh-CN-XiaoyiNeural"
+  rate: "+5%"
+  volume: "+0%"
+
+memory:
+  short_term_turns: 15
+  summary_interval: 10
+  db_path: "./data/memory"
+
+chat:
+  bilibili:
+    room_id: 0
+    credential:
+      sessdata: ""
+      bili_jct: ""
+      buvid3: ""
+  message_filter:
+    max_length: 200
+    cooldown_seconds: 1
+    banned_words: []
+
+logging:
+  level: "INFO"
+  file: "./data/logs/vtuber.log"
